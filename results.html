@@ -248,10 +248,11 @@
 
   <main class="grid" id="grid" hidden>
     <section class="tile hero" data-step="1">
-      <h2>היו ממליצים למנהל עמית? <small>ציון NPS</small></h2>
+      <h2>היו ממליצים למנהל עמית? <small>ציון המלצה</small></h2>
       <div class="body">
         <div class="big num"><span id="nps">–</span><small id="nps-note"></small></div>
-        <div class="hbar" id="nps-bar" title="מפזרים 0 עד 6, ניטרליים 7 עד 8, ממליצים 9 עד 10"></div>
+        <p class="avg" id="nps-explain"></p>
+        <div class="hbar" id="nps-bar" title="לא ממליצים 0 עד 6, ניטרליים 7 עד 8, ממליצים 9 עד 10"></div>
         <div class="legend" id="nps-leg"></div>
         <p class="avg" id="nps-avg"></p>
       </div>
@@ -391,16 +392,19 @@
 
     // NPS
     var npsVals = rows.map(function (r) { return Number(r.nps); }).filter(function (v) { return !isNaN(v); });
-    var m = npsVals.length, det = 0, pas = 0, pro = 0, sum = 0;
-    npsVals.forEach(function (v) { sum += v; if (v >= 9) pro++; else if (v >= 7) pas++; else det++; });
+    var m = npsVals.length, det = 0, pas = 0, pro = 0;
+    npsVals.forEach(function (v) { if (v >= 9) pro++; else if (v >= 7) pas++; else det++; });
     var nps = m ? Math.round(pct(pro, m) - pct(det, m)) : 0;
-    lastNps = nps;
-    if (!npsAnimating) $('nps').textContent = (nps > 0 ? '+' : '') + nps;
-    $('nps-note').textContent = m < 5 ? 'מוקדם לקבוע (' + m + ' תשובות)' : (nps >= 50 ? 'מצוין' : nps >= 20 ? 'טוב' : nps >= 0 ? 'סביר' : 'צריך לדבר');
-    var npsParts = [{ cls: 'neg2', k: det, label: 'מפזרים (0 עד 6)' }, { cls: 'mid', k: pas, label: 'ניטרליים (7 עד 8)' }, { cls: 'pos2', k: pro, label: 'ממליצים (9 עד 10)' }];
+    // Same NPS, rescaled from -100..100 to 0..100 so it reads like a grade
+    var score = Math.round((nps + 100) / 2);
+    lastScore = score;
+    if (!npsAnimating) $('nps').textContent = score;
+    $('nps-note').textContent = 'מתוך 100 · ' + (m < 5 ? 'מוקדם לקבוע (' + m + ' תשובות)' : score >= 75 ? 'מצוין' : score >= 60 ? 'טוב' : score >= 50 ? 'סביר' : 'צריך לדבר');
+    $('nps-explain').textContent = m ? '100 אם כולם נתנו 9 או 10, ואפס אם כולם נתנו 6 ומטה. 75 ומעלה נחשב מצוין.' : '';
+    var npsParts = [{ cls: 'neg2', k: det, label: 'לא ממליצים (0 עד 6)' }, { cls: 'mid', k: pas, label: 'ניטרליים (7 עד 8)' }, { cls: 'pos2', k: pro, label: 'ממליצים (9 עד 10)' }];
     segs($('nps-bar'), npsParts, m);
     legend($('nps-leg'), npsParts, m, ['neg2', 'mid', 'pos2']);
-    $('nps-avg').textContent = m ? 'ציון ממוצע ' + (sum / m).toFixed(1) + ' מתוך 10' : '';
+    $('nps-avg').textContent = m ? 'במדד NPS המקובל: \u2066' + (nps > 0 ? '+' : '') + nps + '\u2069' : '';
 
     // Useful vs will try
     var best = {}, tryW = {};
@@ -471,7 +475,7 @@
   /* ---------- Phases: wait, countdown, reveal ---------- */
   var TILES = [].slice.call(document.querySelectorAll('#grid .tile'));
   var STEPS = TILES.length;
-  var phase = 'wait', shown = 0, count = 0, lastNps = 0, npsAnimating = false;
+  var phase = 'wait', shown = 0, count = 0, lastScore = 0, npsAnimating = false;
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
@@ -545,9 +549,9 @@
     var el = $('nps'), t0 = performance.now(), dur = 900;
     npsAnimating = true;
     function f(t) {
-      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = Math.round(lastNps * e);
-      el.textContent = (v > 0 ? '+' : '') + v;
-      if (k < 1) requestAnimationFrame(f); else { npsAnimating = false; el.textContent = (lastNps > 0 ? '+' : '') + lastNps; }
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = Math.round(lastScore * e);
+      el.textContent = v;
+      if (k < 1) requestAnimationFrame(f); else { npsAnimating = false; el.textContent = lastScore; }
     }
     requestAnimationFrame(f);
   }
