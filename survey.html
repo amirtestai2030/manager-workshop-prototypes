@@ -158,6 +158,7 @@
   .field textarea { min-height: 86px; }
   .field textarea:focus, .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); outline: none; }
   .field .meta { font-size: 13px; color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
+  .field .note { font-size: 13px; color: var(--muted); }
 
   /* Chips (exit card) */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -225,7 +226,7 @@
   <main class="stage" id="stage"></main>
   <footer class="foot">
     <span class="lock"><svg><use href="#i-lock"/></svg>אנונימי לגמרי. בלי שם, בלי אימייל.</span>
-    <span>הפקה בעידן סוכני הבינה · 2.11</span>
+    <span>הפקה בעידן סוכני הבינה · 22.11</span>
   </footer>
 </div>
 
@@ -233,7 +234,7 @@
 (function () {
   var cfg = window.SURVEY_CONFIG || {};
   var DEMO = /[?&]demo=1/.test(location.search);
-  var KEY = 'workshop-survey-2026-11-v2';
+  var KEY = 'workshop-survey-staff-2026-11';
   var TOTAL = 7;
 
   var PARTS = [
@@ -282,7 +283,7 @@
   screens[0] = function () {
     var s = el('section', 'screen');
     s.innerHTML =
-      '<p class="kicker">סדנת מנהלים · סקר סיום</p>' +
+      '<p class="kicker">סדנת עובדים · סקר סיום</p>' +
       '<h1>רגע לפני שנפרדים</h1>' +
       '<p class="lead">שבע שאלות קצרות. התשובות שלכם קובעות מה נשמור, מה נשנה, ואיך תיראה הודעת ההמשך בשבוע הבא.</p>' +
       '<div class="facts"><span class="fact">' + icon('i-clock') + 'כ-90 שניות</span><span class="fact">' + icon('i-lock') + 'אנונימי לגמרי</span></div>' +
@@ -293,7 +294,7 @@
 
   screens[1] = function () {
     var s = el('section', 'screen');
-    s.appendChild(header(1, 'עד כמה הייתם ממליצים על הסדנה למנהל עמית?', 'בחרו מספר, ונעבור הלאה.'));
+    s.appendChild(header(1, 'עד כמה הייתם ממליצים על הסדנה לעמית?', 'בחרו מספר, ונעבור הלאה.'));
     var grid = el('div', 'scale');
     for (var i = 0; i <= 10; i++) {
       var b = el('button', 'num', String(i)); b.type = 'button'; b.dataset.v = String(i);
@@ -440,7 +441,7 @@
     card.appendChild(tools);
 
     var fw = el('div', 'field');
-    fw.innerHTML = '<label for="f-material">על החומר</label><input id="f-material" type="text" maxlength="120" placeholder="למשל: סיכומי הדיונים של הרבעון, שיבוץ התורנויות, המיילים מהספקים">';
+    fw.innerHTML = '<label for="f-material">על החומר</label><input id="f-material" type="text" maxlength="120" placeholder="למשל: נושא חדש ממקורות פתוחים"><span class="note">רק חומר גלוי או נתוני דוגמה, כמו בסדנה.</span>';
     var inp = fw.querySelector('input'); inp.value = a.commit_material || '';
     inp.addEventListener('input', function () { a.commit_material = inp.value; save(); });
     card.appendChild(fw);
