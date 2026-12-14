@@ -11,7 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
   html, body { margin: 0; }
-  /* Layout: one reading column. Hero with date and the two meeting links, the day's timeline, the human-machine-human loop, the prep checklist with a progress bar, and the finish form that opens WhatsApp. Same tokens as the prototypes home page. */
+  /* Layout: one reading column. Hero with date and the two meeting links, the day's timeline, the human-machine-human loop, the prep checklist with a progress bar, and the finish form that opens WhatsApp, or shows it as a QR for the private phone when the computer has no WhatsApp. Same tokens as the prototypes home page. */
   :root {
     --bg: #F3F4F1; --surface: #FFFFFF; --sunk: #EEF0EC; --ink: #17212B; --muted: #55606B;
     --line: #DCE0DA; --line2: #9AA3AC; --accent: #1E4FA8; --on-accent: #FFFFFF; --accent-soft: #E3EBF8;
@@ -78,6 +78,13 @@
   .btn.pending { opacity: .45; pointer-events: none; }
   .handoff p .home { display: inline; font-family: var(--font); font-size: inherit; margin: 0; color: var(--warm); }
   @media (max-width: 560px) { .handoff { flex-direction: column; text-align: center; } .handoff .qr-box { width: 200px; height: 200px; } }
+  .handoff .addr.short { margin-top: 10px; justify-content: flex-start; }
+  .handoff .addr.short code { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  @media (max-width: 560px) { .handoff .addr.short { justify-content: center; } }
+  .phone-send { display: none; margin-top: 14px; }
+  .phone-send.show { display: flex; }
+  .phone-send .qr-box { width: 190px; height: 190px; }
+  @media (max-width: 560px) { .phone-send .qr-box { width: 230px; height: 230px; } }
 
   /* Timeline */
   .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -202,10 +209,10 @@
     </div>
     <p class="hint">ההכנות לוקחות כחצי שעה. סמנו כל שלב שסיימתם, ובסוף שלחו לי אישור בוואטסאפ. <b>מועד אחרון: יום חמישי, 17.12, בשעה 20:00.</b></p>
     <aside class="handoff">
-      <div class="qr-box" id="qr-self" aria-hidden="true"></div>
       <div>
-        <b>📲 רוצים את הדף גם בטלפון העבודה?</b>
-        <p>כוונו לקוד את המצלמה של טלפון העבודה, והדף ייפתח בו. את ההכנות עצמן עושים בטלפון הפרטי ובמחשב הפרטי, עם ה-Gmail האישי.</p>
+        <b>💻 פותחים את הדף במחשב, בלי וואטסאפ</b>
+        <p>קיבלתם את הקישור בטלפון, ואין לכם וואטסאפ במחשב? הקלידו בשורת הכתובת של הדפדפן במחשב את הכתובת הקצרה, ולחצו Enter:</p>
+        <div class="addr short"><code dir="ltr">tinyurl.com/sadna2012</code><button type="button" class="copy" data-copy="https://tinyurl.com/sadna2012"><svg><use href="#i-copy"/></svg>העתקה</button></div>
       </div>
     </aside>
   </header>
@@ -404,6 +411,15 @@
       <p class="hint" id="lock-hint">הסימון ייפתח אחרי שתסמנו את שלבים 1–6 ברשימה.</p>
       <button class="btn wa" type="submit" id="send" disabled><svg><use href="#i-wa"/></svg>שליחת אישור בוואטסאפ</button>
       <p class="hint">הכפתור פותח וואטסאפ עם הודעה מוכנה, ונשאר רק ללחוץ "שלח". שלחו מהטלפון הפרטי או מהמחשב הפרטי, כדי שהאישור יגיע מהוואטסאפ הפרטי.</p>
+      <p class="hint"><b>אין וואטסאפ במחשב?</b> אחרי שמילאתם את הפרטים וסימנתם את האישור, <a href="#" id="phone-open">לחצו כאן</a>. יופיע קוד לסריקה בטלפון הפרטי, שפותח את אותה הודעה בוואטסאפ שבטלפון.</p>
+      <aside class="handoff phone-send" id="phone-send">
+        <div class="qr-box" id="qr-wa" aria-hidden="true"></div>
+        <div>
+          <b>📲 שולחים את האישור מהטלפון הפרטי</b>
+          <p>כוונו את המצלמה של הטלפון הפרטי לקוד, פתחו את הקישור ולחצו "שלח" בוואטסאפ. אם הסריקה לא עובדת: העתיקו את ההודעה ושלחו אותה למספר 050-4604724.</p>
+          <div class="actions"><button type="button" class="copy" id="copy-msg" data-copy=""><svg><use href="#i-copy"/></svg>העתקת ההודעה</button></div>
+        </div>
+      </aside>
       <div class="done-box" id="done" role="status">
         <h3>מעולה, נתראה ביום ראשון! 🎉</h3>
         <p>לא נפתח וואטסאפ, או שלא לחצתם "שלח"? <a href="#" id="resend">לחצו כאן לפתוח שוב</a>.</p>
@@ -452,12 +468,6 @@
     }
   });
 
-  // QR of the public address, so the page can also be opened on a work phone by camera
-  var PAGE_URL = 'https://amirtestai2030.github.io/manager-workshop-prototypes/prep-staff.html';
-  try {
-    var qr = qrcode(0, 'M'); qr.addData(PAGE_URL); qr.make();
-    document.getElementById('qr-self').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  } catch (e) { document.querySelector('.handoff .qr-box').style.display = 'none'; }
 
   // Countdown
   var cd = document.getElementById('countdown');
@@ -614,6 +624,35 @@
   });
 
   document.getElementById('resend').addEventListener('click', function (e) { e.preventDefault(); openWhatsApp(); });
+
+  // No WhatsApp on the computer: show the same ready message as a QR for the private phone, plus a copy button
+  function phoneReady() {
+    var name = document.getElementById('f-name').value.trim();
+    var gmail = document.getElementById('f-gmail').value.trim();
+    document.querySelectorAll('.field.bad').forEach(function (f) { f.classList.remove('bad'); f.querySelector('.err').textContent = ''; });
+    var ok = true;
+    if (!name) { setErr('f-name', 'נא למלא שם פרטי'); ok = false; }
+    if (!/^[^\s@]+@(gmail|googlemail)\.com$/i.test(gmail)) { setErr('f-gmail', 'נדרשת כתובת Gmail, למשל name@gmail.com'); ok = false; }
+    if (!ok) return false;
+    if (!requiredDone() || !confirmBox.checked) { document.getElementById('lock-hint').scrollIntoView({ block: 'center' }); return false; }
+    state.form.name = name; state.form.gmail = gmail; state.form.sent = true; save();
+    return true;
+  }
+  document.getElementById('phone-open').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!phoneReady()) return;
+    var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage());
+    var box = document.getElementById('phone-send');
+    try {
+      var q = qrcode(0, 'L'); q.addData(url); q.make();
+      document.getElementById('qr-wa').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (err) { document.getElementById('qr-wa').style.display = 'none'; }
+    document.getElementById('copy-msg').dataset.copy = buildMessage();
+    box.classList.add('show');
+    document.getElementById('done').classList.add('show');
+    box.scrollIntoView({ block: 'center' });
+  });
+
 
   if (state.form.sent) document.getElementById('done').classList.add('show');
   render();
