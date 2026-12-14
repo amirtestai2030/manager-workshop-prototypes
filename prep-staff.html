@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>הכנות לסדנה</title>
-<meta name="description" content="הפקה בעידן סוכני הבינה · יום ראשון 22.11 · מה נעשה ומה להכין מראש">
+<meta name="description" content="הפקה בעידן סוכני הבינה · יום ראשון 20.12 · מה נעשה ומה להכין מראש">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700&display=swap">
@@ -192,7 +192,7 @@
     <h1>הפקה בעידן סוכני הבינה</h1>
     <p class="lead">צ'אטבוט מסביר איך עושים. סוכן עושה. בסדנה נעבוד עם שני סוכנים, Gemini Notebook ו-Claude, ונראה איך שיתוף הפעולה אדם ← מכונה ← אדם משדרג את העבודה שלנו.</p>
     <div class="facts">
-      <span class="fact"><svg><use href="#i-cal"/></svg>יום ראשון, 22 בנובמבר 2026</span>
+      <span class="fact"><svg><use href="#i-cal"/></svg>יום ראשון, 20 בדצמבר 2026</span>
       <span class="fact"><svg><use href="#i-clock"/></svg><span dir="ltr">08:50–15:00</span></span>
       <span class="fact"><svg><use href="#i-video"/></svg>Google Meet, מהג'ימייל האישי</span>
     </div>
@@ -200,7 +200,7 @@
     <div class="actions">
       <a class="btn primary" href="#" data-link="meet" target="_blank" rel="noopener"><svg><use href="#i-video"/></svg>קישור למפגש</a>
     </div>
-    <p class="hint">ההכנות לוקחות כחצי שעה. סמנו כל שלב שסיימתם, ובסוף שלחו לי אישור בוואטסאפ. <b>מועד אחרון: יום חמישי, 19.11, בשעה 20:00.</b></p>
+    <p class="hint">ההכנות לוקחות כחצי שעה. סמנו כל שלב שסיימתם, ובסוף שלחו לי אישור בוואטסאפ. <b>מועד אחרון: יום חמישי, 17.12, בשעה 20:00.</b></p>
     <aside class="handoff">
       <div class="qr-box" id="qr-self" aria-hidden="true"></div>
       <div>
@@ -424,9 +424,9 @@
 <script>
 (function () {
   var WA_NUMBER = '972504604724';
-  var WORKSHOP = new Date('2026-11-22T08:50:00+02:00');
-  var WORKSHOP_END = new Date('2026-11-22T15:00:00+02:00');
-  var KEY = 'workshop-prep-staff-2026-11-22';
+  var WORKSHOP = new Date('2026-12-20T08:50:00+02:00');
+  var WORKSHOP_END = new Date('2026-12-20T15:00:00+02:00');
+  var KEY = 'workshop-prep-staff-2026-12-20';
   var REQUIRED = ['computer', 'gmail', 'notebook', 'claude', 'netlify', 'phone'];
   var LABELS = { computer: 'מחשב', gmail: 'Gmail ו-Meet', notebook: 'Gemini Notebook', claude: 'Claude', netlify: 'Netlify', phone: 'גיבוי בטלפון', homework: 'כאב לסדנה' };
 
@@ -437,7 +437,7 @@
   state.form = state.form || {};
 
   // קישור המפגש: כל הכפתורים והכתובות של Meet בדף מתעדכנים מכאן.
-  var LINKS = { meet: 'https://meet.google.com/txp-yukj-oax' };
+  var LINKS = { meet: 'https://meet.google.com/fuf-iaeo-omk' };
   document.querySelectorAll('[data-link]').forEach(function (el) {
     var url = LINKS[el.dataset.link];
     if (el.tagName === 'A') {
@@ -581,7 +581,7 @@
   function buildMessage() {
     var f = state.form;
     var lines = [
-      '✅ סיום הכנות לסדנה: הפקה בעידן סוכני הבינה (22.11)',
+      '✅ סיום הכנות לסדנה: הפקה בעידן סוכני הבינה (20.12)',
       '',
       'שם: ' + f.name.trim(),
       'Gmail: ' + f.gmail.trim().toLowerCase(),
